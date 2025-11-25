@@ -389,11 +389,16 @@ class HackathonEvaluator(BaseEvaluator):
         return result
 
     def _extract_agent_response(self, state: AgentState) -> str:
-        """Extract the agent's final response from state messages"""
+        """Extract the agent's final response from state"""
+        # First check if agent_response is set directly as an attribute
+        if hasattr(state, 'agent_response') and state.agent_response:
+            return str(state.agent_response)
+
+        # Fall back to looking in messages (for agents that use messages)
         if not state.messages:
             return ""
 
-        # Look for the last agent response
+        # Look for the last agent response in messages
         for msg in reversed(state.messages):
             if msg.get("role") in ["assistant", "agent"]:
                 return str(msg.get("content", ""))
